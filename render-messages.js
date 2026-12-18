@@ -61,4 +61,28 @@ async function loadMessages() {
   }
 }
 
-if (typeof document !== 'undefined') loadMessages();
+function enableBackdropDismissal(dialog) {
+  if ('closedBy' in dialog) return;
+
+  function isBackdropHit(event) {
+    if (event.target !== dialog) return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX >= right
+      || event.clientY < top || event.clientY >= bottom;
+  }
+
+  let startedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    startedOnBackdrop = isBackdropHit(event);
+  });
+  dialog.addEventListener('click', (event) => {
+    const dismiss = startedOnBackdrop && isBackdropHit(event);
+    startedOnBackdrop = false;
+    if (dismiss) dialog.close();
+  });
+}
+
+if (typeof document !== 'undefined') {
+  loadMessages();
+  enableBackdropDismissal(document.getElementById('contact-panel'));
+}
